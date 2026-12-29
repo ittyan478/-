@@ -1,0 +1,270 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local LocalPlayer = Players.LocalPlayer
+
+local SpawnToyRemoteFunction = ReplicatedStorage:WaitForChild("MenuToys"):WaitForChild("SpawnToyRemoteFunction")
+local SetNetworkOwner = ReplicatedStorage:WaitForChild("GrabEvents"):WaitForChild("SetNetworkOwner")
+local toysFolder = Workspace:WaitForChild(LocalPlayer.Name .. "SpawnedInToys")
+
+local function FWD(p, n, t) return p:FindFirstChild(n) or p:WaitForChild(n, t or 5) end
+local function sno(part) SetNetworkOwner:FireServer(part, part.CFrame) end
+
+local function notify(text)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Special Gucci", Text = text, Duration = 3})
+    end)
+end
+
+local function ExecuteSpecialGucci()
+    task.spawn(function()
+        pcall(function()
+            local player = game.Players.LocalPlayer
+            local cam = workspace.CurrentCamera
+
+            local char = player.Character or player.CharacterAdded:Wait()
+            local pos = cam.CFrame
+
+            local human = char:FindFirstChildWhichIsA("Humanoid")
+            if not human then return end
+
+            local newHuman = human:Clone()
+            newHuman.Parent = char
+
+            player.Character = nil
+
+            newHuman:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+            newHuman:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+            newHuman:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+            newHuman.BreakJointsOnDeath = true
+
+            human:Destroy()
+
+            player.Character = char
+            cam.CameraSubject = newHuman
+            cam.CFrame = pos
+
+            local animate = char:FindFirstChild("Animate")
+            if animate then
+                animate.Disabled = true
+                task.wait()
+                animate.Disabled = false
+            end
+
+            newHuman.Health = newHuman.MaxHealth
+
+            local args = {
+                [1] = "CreatureBlobman",
+                [2] = CFrame.new(51.2653008, -5.91682005, -39.4134102, 0.258819759, -0.128304511, -0.957366407, 0, 0.991138875, -0.13283062, 0.965925694, 0.034379188, 0.256526291),
+                [3] = Vector3.new(0, -75, 0)
+            }
+
+            ReplicatedStorage:WaitForChild("MenuToys", 9e9):WaitForChild("SpawnToyRemoteFunction", 9e9):InvokeServer(unpack(args))
+
+            task.wait(0.1)
+
+            local toyFolder = workspace:WaitForChild(player.Name .. "SpawnedInToys", 9e9)
+            local creature = toyFolder:WaitForChild("CreatureBlobman", 9e9)
+
+            local rootPart = char:FindFirstChild("HumanoidRootPart")
+            if rootPart then
+                local creatureParts = {}
+                for _, part in pairs(creature:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        table.insert(creatureParts, part)
+                    end
+                end
+
+                if #creatureParts > 0 then
+                    for i = 1, 5 do
+                        local targetPart = creatureParts[((i - 1) % #creatureParts) + 1]
+                        if rootPart and targetPart and targetPart.Parent then
+                            rootPart.CFrame = targetPart.CFrame
+                            task.wait(0.05)
+                        end
+                    end
+                end
+            end
+
+            local vehicleSeatFolder = creature:WaitForChild("VehicleSeat", 9e9)
+            local proximityPrompt = vehicleSeatFolder:FindFirstChild("ProximityPrompt")
+
+            if proximityPrompt then
+                task.wait(0.1)
+                pcall(function()
+                    fireproximityprompt(proximityPrompt)
+                end)
+            end
+
+            task.wait(0.5)
+            char = player.Character or player.CharacterAdded:Wait()
+            local hum = char:WaitForChild("Humanoid")
+
+            hum.Sit = true
+            hum:ChangeState(Enum.HumanoidStateType.Running)
+
+            task.wait(0.1)
+
+            char = player.Character or player.CharacterAdded:Wait()
+            pos = cam.CFrame
+
+            human = char:FindFirstChildWhichIsA("Humanoid")
+            if human then
+                newHuman = human:Clone()
+                newHuman.Parent = char
+
+                player.Character = nil
+
+                newHuman:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+                newHuman:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+                newHuman:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+                newHuman.BreakJointsOnDeath = true
+
+                human:Destroy()
+
+                player.Character = char
+                cam.CameraSubject = newHuman
+                cam.CFrame = pos
+
+                local animate2 = char:FindFirstChild("Animate")
+                if animate2 then
+                    animate2.Disabled = true
+                    task.wait()
+                    animate2.Disabled = false
+                end
+
+                newHuman.Health = newHuman.MaxHealth
+            end
+
+            local creatureHRP = workspace:WaitForChild(player.Name .. "SpawnedInToys", 9e9):WaitForChild("CreatureBlobman", 9e9):WaitForChild("HumanoidRootPart", 9e9)
+            local grabArgs = {
+                [1] = creatureHRP;
+                [2] = CFrame.new(58.5540123, -5.91258526, -41.4663086, 0.236317024, -0.120840304, -0.964132726, 0, 0.992236853, -0.124362744, 0.971676052, 0.0293890331, 0.234482452);
+            }
+
+            for i = 1, 20 do
+                ReplicatedStorage:WaitForChild("GrabEvents", 9e9):WaitForChild("SetNetworkOwner", 9e9):FireServer(unpack(grabArgs))
+                task.wait(0.1)
+            end
+
+            for _, v in pairs(creatureHRP:GetChildren()) do
+                if v:IsA("BodyMover") then
+                    v:Destroy()
+                end
+            end
+
+            local orbitCenter = Vector3.new(0, 10000, 0)
+            local orbitRadius = 5000
+            local orbitSpeed = 20
+
+            task.spawn(function()
+                local angle = 0
+                while true do
+                    task.wait()
+                    if not creature or not creature.Parent then break end
+                    if not creatureHRP or not creatureHRP.Parent then break end
+
+                    angle = angle + orbitSpeed * task.wait()
+
+                    local x = orbitCenter.X + math.cos(angle) * orbitRadius
+                    local z = orbitCenter.Z + math.sin(angle) * orbitRadius
+                    local y = orbitCenter.Y + math.sin(angle * 0.5) * (orbitRadius * 0.3)
+
+                    creatureHRP.CFrame = CFrame.new(x, y, z)
+                    for _, part in pairs(creature:GetDescendants()) do
+                        if part:IsA("BasePart") and part ~= creatureHRP then
+                            part.Velocity = Vector3.new(0, 0, 0)
+                            part.RotVelocity = Vector3.new(0, 0, 0)
+                        end
+                    end
+                end
+            end)
+
+            local WD = toysFolder:FindFirstChild("SprayCanWD")
+            if not WD then
+                local InPlot = player:FindFirstChild("InPlot")
+                local InOwnedPlot = player:FindFirstChild("InOwnedPlot")
+                local CanSpawnToy = player:FindFirstChild("CanSpawnToy")
+
+                if InPlot and InPlot.Value and InOwnedPlot and not InOwnedPlot.Value then
+                    InPlot:GetPropertyChangedSignal("Value"):Wait()
+                end
+                if CanSpawnToy and not CanSpawnToy.Value then
+                    CanSpawnToy:GetPropertyChangedSignal("Value"):Wait()
+                end
+
+                local Root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+                if Root then
+                    local MyPCLD = nil
+                    for _, v in pairs(Workspace:GetChildren()) do
+                        if v.Name == "PlayerCharacterLocationDetector" and (Root.Position - v.Position).Magnitude <= 2 then
+                            MyPCLD = v
+                            break
+                        end
+                    end
+
+                    local SpawnCF = (MyPCLD or Root).CFrame * CFrame.new(0, 14, 20)
+                    local spawnedObject = nil
+                    local conn = toysFolder.ChildAdded:Connect(function(child)
+                        if child.Name == "SprayCanWD" then spawnedObject = child end
+                    end)
+
+                    task.spawn(function()
+                        pcall(function() SpawnToyRemoteFunction:InvokeServer("SprayCanWD", SpawnCF, Vector3.zero) end)
+                    end)
+
+                    local start = tick()
+                    repeat task.wait() until spawnedObject or (tick() - start) > 2.5
+                    conn:Disconnect()
+                    WD = spawnedObject
+                end
+            end
+
+            if WD then
+                local SoundPart = FWD(WD, "SoundPart")
+                for _, v in pairs(WD:GetChildren()) do
+                    if v:IsA("BasePart") then
+                        v.CanCollide = false
+                    end
+                end
+
+                local HitBox = FWD(WD, "Hitbox")
+                if HitBox then
+                    repeat
+                        sno(HitBox)
+                        task.wait(0.05)
+                    until not HitBox.Parent or HitBox:FindFirstChild("PartOwner")
+                end
+
+                local allParts = {}
+                for _, part in pairs(creature:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        table.insert(allParts, part)
+                    end
+                end
+
+                task.spawn(function()
+                    while true do
+                        task.wait(0.2)
+                        if not creature or not creature.Parent then break end
+                        if not WD or not WD.Parent then break end
+
+                        for _, part in pairs(allParts) do
+                            if part and part.Parent then
+                                SoundPart.CFrame = part.CFrame * CFrame.new(0, 0, 4)
+                                task.wait()
+                                SoundPart.CFrame = CFrame.new(-382.838318, 41.6491699, 665.570251)
+                                SoundPart.AssemblyAngularVelocity = Vector3.zero
+                                SoundPart.AssemblyLinearVelocity = Vector3.zero
+                            end
+                        end
+                    end
+                end)
+            end
+
+            notify("Executed!")
+        end)
+    end)
+end
+
+ExecuteSpecialGucci()
